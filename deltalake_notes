@@ -18,3 +18,49 @@ JPG
 PNEG
 Documents
 
+how datalake was formed?
+1.	data warehouse was in the main frame which handles only structured data
+2.	then data format changed to different formats such as unstructured, semi structured and structured.
+3.	in order to handle that, data lake was introduced which can store any file format and is  cheaper than a data warehouse.
+4.	but in order to generate BI reports data warehouse was needed because of its speed and support for structured data.
+5.	so ETL was performed  in order to transfer the data from data lake to data warehouse to perform BI reporting.
+6.	it was creating a complex architecture by using both data lake and data warehouse.
+7.	Later, data lakehouse was introduced which is a combination of both data warehouse and data lake.
+
+why DeltaLake was introduced?
+Deltalake is the storage layer on top of data lake with features like:
+1. ACID properties
+2. Time Travel
+3. Schema Evolution
+4. Schema Enforcement
+5. CDF(update/ delete/ merge)
+6. concurrent users can read and write
+
+Then what is a Lakehouse?
+Many people think Delta Lake and Lakehouse are the same, but they're not.
+A Lakehouse is an architecture.
+It combines the advantages of:
+Data Warehouse
+•	ACID transactions 
+•	High performance 
+•	SQL support 
+•	Governance 
+with the advantages of a
+Data Lake
+•	Low-cost storage 
+•	Supports structured, semi-structured, and unstructured data 
+•	Scalable 
+
+delta table = parquet file + _delta_log transaction log
+
+
+
+
+
+
+
+
+
+
+
+

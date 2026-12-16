@@ -1,0 +1,20 @@
+4v's in big data:
+1. volume: large volume of data
+2. velocity: hard to maintain fast data
+3. variety: different types of data structured, semi-structured and unstructured data
+4. veracity: not easy to trust the data.
+
+structured data: 
+require tabular format
+csv, db tables, etc
+
+semi-structured data: 
+has keys, values, tags, metadata but does not require tabular format
+JSON, XML, HTML, Email, Parquet, ORC, YAML, AVRO, etc.
+  
+unstructured data: 
+does not follow tabular format
+JPG
+PNEG
+Documents
+

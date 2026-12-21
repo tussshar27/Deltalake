@@ -36,7 +36,7 @@ WHERE product_id = 501;
 
 -- APPLYING OPTIMIZATION 
 
--- 1. existing table uses liquid clustering 
+-- scenario A. existing table uses liquid clustering 
 clusteringColumns = [customer_id, transaction_date]
 partitionColumns = []
 
@@ -49,31 +49,72 @@ OPTIMIZE gold.transactions;
 OPTIMIZE gold.transactions
 ZORDER BY (customer_id);
 
--- 2. existing table uses Z-ORDER
+-- scenario B. existing table uses Z-ORDER
 
 -- history shows
 zOrderBy = [customer_id]
 
--- now we have two choices
--- a. continue with existing zorderby
+-- you have two options 
+-- option 1. continue with existing zorderby
 OPTIMIZE gold.transactions
 ZORDER BY (customer_id);
 
--- b. migrate to liquid clustering 
+-- option 2. migrate to liquid clustering 
 ALTER TABLE gold.transactions
 CLUSTER BY (customer_id, transaction_date);
 -- then on databricks 16.0 or above
 OPTIMIZE gold.transactions FULL;      #this will optimize existing data as well
 
+-- scenario C. existing table uses traditional partitioning 
+partitionColumns = [transaction_date]
+clusteringColumns = []
+
+-- you have two options 
+-- option 1. keep traditional partitioning 
+OPTIMIZE gold.transactions;
+
+-- This compacts files within the existing partitions.
+
+-- option 2. convert to liquid clustering 
+ALTER TABLE gold.transactions
+REPLACE PARTITIONED BY WITH CLUSTER BY AUTO;
+
+-- or specify your own keys
+ALTER TABLE gold.transactions
+REPLACE PARTITIONED BY WITH CLUSTER BY
+(customer_id, transaction_date);
+
+-- Scenario D: No partitioning, no Z-ORDER, no Liquid Clustering
+-- enable manual liquid clustering 
+ALTER TABLE gold.transactions
+CLUSTER BY (customer_id, transaction_date);
+
+-- or automatic liquid clustering 
+ALTER TABLE gold.transactions
+CLUSTER BY AUTO;
+
+-- then execute
+OPTIMIZE gold.transactions;
+
+-- VALIDATE OPTIMIZATION 
+DESCRIBE DETAIL gold.transactions;
+-- compare
+Metric:    Before.   After
+Number of file: 15,000, 2,000
+Table size: 500 GB, 500 GB approximately
+Clustering columns: None, customer_id, transaction_date
 
 
+-- run the same query again and check
+SELECT *
+FROM gold.transactions
+WHERE customer_id = 101
+AND transaction_date >= '2026-01-01';
 
+-- check optimization history 
+DESCRIBE HISTORY gold.transactions LIMIT 10;
 
-
-
-
-
-
+-- do regular maintenance 
 
 
 

@@ -36,4 +36,45 @@ WHERE product_id = 501;
 
 -- APPLYING OPTIMIZATION 
 
--- 
+-- 1. existing table uses liquid clustering 
+clusteringColumns = [customer_id, transaction_date]
+partitionColumns = []
+
+-- execute
+OPTIMIZE gold.transactions;
+
+-- NOTE: above will perform incremental clustering 
+
+-- do not execute below here
+OPTIMIZE gold.transactions
+ZORDER BY (customer_id);
+
+-- 2. existing table uses Z-ORDER
+
+-- history shows
+zOrderBy = [customer_id]
+
+-- now we have two choices
+-- a. continue with existing zorderby
+OPTIMIZE gold.transactions
+ZORDER BY (customer_id);
+
+-- b. migrate to liquid clustering 
+ALTER TABLE gold.transactions
+CLUSTER BY (customer_id, transaction_date);
+-- then on databricks 16.0 or above
+OPTIMIZE gold.transactions FULL;      #this will optimize existing data as well
+
+
+
+
+
+
+
+
+
+
+
+
+
+

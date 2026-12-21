@@ -116,6 +116,15 @@ DESCRIBE HISTORY gold.transactions LIMIT 10;
 
 -- do regular maintenance 
 
+-- create liquid clustering gold table from silver
+CREATE TABLE gold.transactions
+USING DELTA
+CLUSTER BY AUTO
+AS
+SELECT *
+FROM silver.transactions;
+
+
 
 
 

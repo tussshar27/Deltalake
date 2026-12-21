@@ -22,3 +22,18 @@ SHOW TBLPROPERTIES gold.transactions;
 -- to check optimization operations were previously applied 
 DESCRIBE HISTORY gold.transactions LIMIT 20;
 
+-- analyze which columns are frequently filtered
+SELECT *
+FROM gold.transactions
+WHERE customer_id = 101
+AND transaction_date BETWEEN '2026-01-01' AND '2026-01-31';
+
+SELECT *
+FROM gold.transactions
+WHERE product_id = 501;
+
+-- from above two queries, customer_id, transaction_date, product_id columns are used.
+
+-- APPLYING OPTIMIZATION 
+
+-- 

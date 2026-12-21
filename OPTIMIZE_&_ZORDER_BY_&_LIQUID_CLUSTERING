@@ -1,3 +1,66 @@
 OPTMIZE
 ZORDER BY
-LIQUID CLUSTERING 
+LIQUID CLUSTERING
+
+steps to follow:
+1. Inspect the existing table.
+2. Identify its current storage and optimization strategy.
+3. Check whether it uses partitioning, Z-ORDER or Liquid Clustering.
+4. Analyse query patterns.
+5. Decide which optimization method is suitable.
+6. Apply the optimization.
+7. Validate performance improvements.
+8. Schedule ongoing maintenance.
+
+Overall workflow
+
+1. Identify the table
+Database, schema, table name and storage format.
+2. Inspect existing properties
+Partition columns, clustering columns and table properties.
+3. Check table history
+Identify previous OPTIMIZE and Z-ORDER operations.
+4. Analyse query patterns
+Identify frequently filtered columns and expensive queries.
+5. Choose optimization strategy
+OPTIMIZE, Z-ORDER, Liquid Clustering or no change.
+6. Apply optimization
+Execute the appropriate SQL commands.
+7. Validate results
+Check files, execution time and data skipping.
+8. Set up maintenance
+Schedule OPTIMIZE or use Predictive Optimization where appropriate.
+
+Step 1. Identify your existing table
+First, check whether the table exists and identify its schema.
+Check its structure:
+
+
+Important: Never directly run OPTIMIZE or change clustering keys on a production table without first checking its existing configuration and workload.
+
+1.
+check table exists
+SHOW TABLES IN gold;
+
+check its structure 
+DESCRIBE TABLE gold.transactions;
+
+check its creation statement 
+SHOW CREATE TABLE gold.transactions;
+
+Look for:
+Delta or other storage format.
+Column definitions.
+Partitioning configuration.
+Clustering configuration.
+
+DESCRIBE DETAIL gold.transactions;
+
+SHOW TBLPROPERTIES gold.transactions;
+
+
+
+
+
+
+

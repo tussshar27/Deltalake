@@ -1,66 +1,24 @@
-OPTMIZE
-ZORDER BY
-LIQUID CLUSTERING
-
-steps to follow:
-1. Inspect the existing table.
-2. Identify its current storage and optimization strategy.
-3. Check whether it uses partitioning, Z-ORDER or Liquid Clustering.
-4. Analyse query patterns.
-5. Decide which optimization method is suitable.
-6. Apply the optimization.
-7. Validate performance improvements.
-8. Schedule ongoing maintenance.
-
-Overall workflow
-
-1. Identify the table
-Database, schema, table name and storage format.
-2. Inspect existing properties
-Partition columns, clustering columns and table properties.
-3. Check table history
-Identify previous OPTIMIZE and Z-ORDER operations.
-4. Analyse query patterns
-Identify frequently filtered columns and expensive queries.
-5. Choose optimization strategy
-OPTIMIZE, Z-ORDER, Liquid Clustering or no change.
-6. Apply optimization
-Execute the appropriate SQL commands.
-7. Validate results
-Check files, execution time and data skipping.
-8. Set up maintenance
-Schedule OPTIMIZE or use Predictive Optimization where appropriate.
-
-Step 1. Identify your existing table
-First, check whether the table exists and identify its schema.
-Check its structure:
-
-
-Important: Never directly run OPTIMIZE or change clustering keys on a production table without first checking its existing configuration and workload.
-
-1.
-check table exists
+-- check the existing table exists and identify its schema
 SHOW TABLES IN gold;
 
-check its structure 
+-- once it the table is confirmed, check its structure and properties 
 DESCRIBE TABLE gold.transactions;
+DESCRIBE DETAIL gold.transactions;
+eg,
+format: delta
+numFiles: 15000
+sizeInBytes: 500000000000
+partitionColumns: [].      #no traditional partitioning(optmize, zorder by)
+clusteringColumns: [].     #no liquid clustering enabled
 
-check its creation statement 
+Important: Empty clusteringColumns does not mean Z-ORDER was never applied. You need to inspect the history.
+
+-- check its creation statement 
 SHOW CREATE TABLE gold.transactions;
 
-Look for:
-Delta or other storage format.
-Column definitions.
-Partitioning configuration.
-Clustering configuration.
-
-DESCRIBE DETAIL gold.transactions;
-
+-- Check configured table properties
 SHOW TBLPROPERTIES gold.transactions;
 
-
-
-
-
-
+-- to check optimization operations were previously applied 
+DESCRIBE HISTORY gold.transactions LIMIT 20;
 

@@ -7,6 +7,7 @@ Z-order by is used to co-locate related data based on selected columns so that s
 
 what is Liquid Clustering?
 Liquid Clustering is a modern deltalake technique that organizes data dynamically based on selected columns to improve query performance.
+It is used with large tables where traditional partitioning creates too many small partitions.
 
 
 -- check the existing table exists and identify its schema

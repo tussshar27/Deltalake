@@ -3,7 +3,7 @@ Optimize is used to combine small files into larger files to improve query perfo
 Example: If you have 100 small Parquet files, OPTIMIZE can combine them into fewer, larger files.
 
 what is Z-ORDER BY?
-Z-order by is used to co-locate related data based on selected columns so that spark can skip unnecessary files while querying. used in large dataset with high cardinality column's. it is a seats on top of Optimize.
+Z-order by is used to co-locate related data based on selected columns so that spark can skip unnecessary files while querying. used in large dataset with high cardinality column's. it is a feature that seats on top of Optimize.
 
 what is Liquid Clustering?
 Liquid Clustering is a modern deltalake technique that organizes data dynamically based on selected columns to improve query performance.

@@ -54,7 +54,47 @@ Deltalake is the storage layer on top of data lake with features like:
 5. CDF(update/ delete/ merge)
 6. compatibility of various storage systems. eg, ADLS Gen2, AWS S3.
 
-Core Deep Dive - ACID Transactions - Schema Enforcement and Evolution - Time Travel.
+ACID Transactions - Schema Enforcement and Evolution - Time Travel.
+
+1. create delta table
+a. using SQL API:
+create table catalog.schema.tablename
+(
+id INT NOT NULL,
+name STRING,
+salary INT
+)
+USING DELTA        # this line is optional becoz by default databricks creates delta table
+
+b. using Python/DELTA API:
+from delta.tables import DeltaTable
+DeltaTable.createIfNotExists(spark)\
+  .tablename('catalog.schema.tablename')\
+  .addColumn('id', 'INT')\
+  .addColumn('name', 'STRING')\
+  .addColumn('salary', 'INT')\
+  .execute()
+
+2. GENERATED COLUMNS / IDENTITY COLUMNS
+from delta.tables import DeltaTable
+DeltaTable.createIfNotExists(spark)\
+  .tablename('catalog.schema.tablename')\
+  .addColumn('id', dataType=LongType(), generatedAlwaysAs=IdentityGenerator())\
+  .addColumn('name', dataType=StringType())\
+  .addColumn('salary', dataType=LongType())\
+  .addColumn('salaryAfterTax', dataType=LongType(), generatedAlwaysAs='CAST((SALARY * 0.7) AS BIGINT)')\      
+  .execute()
+
+
+
+
+
+
+
+
+
+
+
 
 
 

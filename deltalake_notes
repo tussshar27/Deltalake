@@ -157,6 +157,61 @@ dlt_obj.alias('trg').merge(df.alias('src'),'trg.id = src.id')\
     .whenNotMatchedInsertAll()\         # simultaneously, insert the new records in target
     .execute()
 
+11. _delta_log Schema Level Changes
+%sql
+alter table delta.`/Volume/filepath/`
+rename column name to cust_name
+
+In order to run above alter column command, first we need to enable column mapping with mapping mode 'name'. click on Diagnose Error button and it will give commands.
+so the column name change happens in log level and not in parquet data level.
+
+12. Table Utility Commands
+a. DESCRIBE:
+DESCRIBE catalog.schema.tablename        # to get the columnname, datatype and comment.
+
+DESCRIBE DETAIL catalog.schema.tablename     # to get the file metadata level detail
+
+DESCRIBE EXTENDED catalog.schema.tablename      # shown above data in readable format
+
+DESCRIBE HISTORY delta.`/Volume/filepath/`       # to get all the versions of data
+OR
+DESCRIBE HISTORY catalog.schema.tablename
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 

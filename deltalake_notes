@@ -75,15 +75,92 @@ DeltaTable.createIfNotExists(spark)\
   .addColumn('salary', 'INT')\
   .execute()
 
-2. GENERATED COLUMNS / IDENTITY COLUMNS
+2. COMPUTED / GENERATED / IDENTITY COLUMNS
 from delta.tables import DeltaTable
 DeltaTable.createIfNotExists(spark)\
   .tablename('catalog.schema.tablename')\
-  .addColumn('id', dataType=LongType(), generatedAlwaysAs=IdentityGenerator())\
+  .addColumn('id', dataType=LongType(), generatedAlwaysAs=IdentityGenerator())\      #generated column
   .addColumn('name', dataType=StringType())\
   .addColumn('salary', dataType=LongType())\
-  .addColumn('salaryAfterTax', dataType=LongType(), generatedAlwaysAs='CAST((SALARY * 0.7) AS BIGINT)')\      
+  .addColumn('salaryAfterTax', dataType=LongType(), generatedAlwaysAs='CAST((SALARY * 0.7) AS BIGINT)')\      #computed column
   .execute()
+
+3. create a VOLUME
+IMPORTANT: In community edition, we have DBFS but in free edition we have VOLUME which is better to use as we can connect it to our catalog and schema.
+
+4. write dataframe in delta format
+data = [(1, 100, 'aa'), (2, 200, 'bb'), (3, 300, 'cc')]
+df = spark.createDataFrame(data,['id', 'salary', 'name'])
+display(df)
+
+df.write.format('delta')\
+    .mode('append')\
+    .save('volume/path')
+
+NOTE: parquet file will be created along with _delta_log folder/files.
+in _delta_log folder, there are two files: json and crc files. all the transactions logs are stored under json file and crc file is the checksum file which ensures file is not corrupted.
+
+5. Schema Enforcement
+Schema enforcement makes sure that your data is consistent while injecting the data in delta.
+
+6. Schema Evolution
+Schema evolution is the method when we intentionally allows schema changes.
+it works with APPEND and OVERWRITE mode. basically it merge old schema with new.
+
+df.write.format('delta')\
+    .mode('append')\
+    .option('mergeSchema','true')\
+    .save('volume/path')
+
+7. Schema Overwrite
+Schema Overwrite is done when we want to overwrite the schema as well and not just data.
+it works with OVERWRITE mode. basically it overwrites schema.
+
+df.write.format('delta')\
+    .mode('append')\
+    .option('overwriteSchema','true')\
+    .save('volume/path')
+
+8. read delta data
+#from delta table
+%sql
+select * from catalog.schema.tablename
+
+#from delta file inside volume
+%sql
+select * from DELTA.`volume/filepath/` 
+
+9. Deletion Vector
+Deletion vector is the storage cost optimization technique that allows to mark specific rows as deleted without immediately rewriting the underlying parquet files.
+when we delete or update records in a Delta table, Delta Lake may need to rewrite the affected Parquet files.
+With Deletion Vectors, Delta Lake marks the specific rows as deleted using a bitmap instead of immediately rewriting the entire file.
+Important: The deleted rows may still physically exist in the original Parquet file. They are logically deleted and are excluded from normal query results.
+This improves the performance of DELETE, UPDATE, and MERGE operations.
+
+10. DML statements in Delta format
+# UPDATE
+%sql
+update delta.`volume/filepath/`
+set salary = 1000 where id = 5
+
+select * from delta.`volume/filepath/`
+
+# UPSERT = UPDATE + INSERT OR (MERGE)
+from delta.tables import DeltaTable 
+data = [(1,100,'xyz',1), (2,200,'pqr',1), (3,300,'mno',1)]
+df = spark.createDataFrame(data,['id','salary','name','tip'])
+display(df)    # creating source
+
+dlt_obj = DeltaTable.forPath(spark,'/Volume/filepath/Sink')          # creating target detla object
+dlt_obj.alias('trg').merge(df.alias('src'),'trg.id = src.id')\
+    .whenMatchedUpdateAll()\            # update the existing target records
+    .whenNotMatchedInsertAll()\         # simultaneously, insert the new records in target
+    .execute()
+
+
+
+
+
 
 
 
